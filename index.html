@@ -46,8 +46,8 @@
 </div></div>
 <script>
 (()=>{
-const SUPABASE_URL=""; // https://jdvdemozqjdvdksrkqih.supabase.co
-const SUPABASE_ANON_KEY=""; // sb_publishable_kIqkgleYchRTWoWnEWSZLA_A9Se8uzJ. Never use service_role.
+const SUPABASE_URL=" https://jdvdemozqjdvdksrkqih.supabase.co"; //
+const SUPABASE_ANON_KEY=" sb_publishable_kIqkgleYchRTWoWnEWSZLA_A9Se8uzJ"; //. Never use service_role.
 const db=(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase)?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const $=id=>document.getElementById(id);let channels=[],hls=null;
 const safe=u=>{try{let x=new URL(u);return ["https:","http:"].includes(x.protocol)?x.href:""}catch{return""}};
