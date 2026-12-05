@@ -52,7 +52,7 @@
 <div id="accountDetails" style="display:none">
 <p id="accountWelcome"></p><div class="adminrow"><span>Current plan</span><b id="accountPlan">Free</b></div>
 <div class="adminrow"><span>Premium valid until</span><b id="accountExpiry">—</b></div>
-<div class="section"><h3>Premium Monthly · 3,000 RWF</h3><p class="hint">Premium membership will be activated only after your payment is verified. Online payment connection is the next setup step.</p></div>
+<div class="section"><h3>Premium Monthly · 3,000 RWF</h3><p class="hint">Pay with MTN Mobile Money or Airtel Money. Enter the number linked to the wallet you want to use. Approve the prompt on your phone.</p><div class="field"><label>Rwanda mobile money number</label><input id="premiumPhone" type="tel" inputmode="tel" placeholder="0781234567"></div><button class="primary" id="premiumPay">Pay 3,000 RWF</button><p class="hint" id="premiumPayMessage" aria-live="polite"></p></div>
 <button class="secondary" id="accountLogout">Sign out</button>
 </div>
 </div></div>
@@ -111,6 +111,19 @@ $("accountLogin").onclick=async()=>{
  const {error}=await db.auth.signInWithPassword({email:$("accountEmail").value.trim(),password:$("accountPassword").value});
  if(error){$("accountMessage").textContent=error.message;return}
  $("accountMessage").textContent="Signed in.";await refreshAccount();
+};
+$("premiumPay").onclick=async()=>{
+ const phone=$("premiumPhone").value.trim();
+ const msg=$("premiumPayMessage");
+ if(!phone){msg.textContent="Enter your MTN or Airtel mobile money number.";return}
+ $("premiumPay").disabled=true;msg.textContent="Starting secure payment request…";
+ try{
+  const {data,error}=await db.functions.invoke("etv-paypack-start",{body:{phone}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  msg.textContent="Payment request sent. Check your phone and approve 3,000 RWF. Reference: "+data.reference+". Your Premium plan activates after confirmation.";
+ }catch(e){msg.textContent=e.message||"Could not start payment. Please try again."}
+ finally{$("premiumPay").disabled=false}
 };
 $("accountLogout").onclick=async()=>{await db.auth.signOut();await refreshAccount()};
 if(db)db.auth.onAuthStateChange(()=>{if($("accountModal").style.display==="flex")refreshAccount()});
